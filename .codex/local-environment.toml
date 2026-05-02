@@ -1,0 +1,43 @@
+# Portable local-environment manifest for Codex app setup.
+# The app settings UI can bind these script paths as the worktree setup script
+# and top-bar actions.
+
+[setup]
+default = ".codex/setup.sh"
+macos = ".codex/setup.sh"
+linux = ".codex/setup.sh"
+
+[[actions]]
+name = "Eval"
+icon = "check-circle"
+script = ".codex/actions/eval.sh"
+
+[[actions]]
+name = "Test"
+icon = "test-tube"
+script = ".codex/actions/test.sh"
+
+[[actions]]
+name = "Nextest"
+icon = "zap"
+script = ".codex/actions/nextest.sh"
+
+[[actions]]
+name = "Audit"
+icon = "shield"
+script = ".codex/actions/audit.sh"
+
+[[actions]]
+name = "Deny"
+icon = "ban"
+script = ".codex/actions/deny.sh"
+
+[[actions]]
+name = "Bench"
+icon = "gauge"
+script = ".codex/actions/bench.sh"
+
+[[actions]]
+name = "Smoke"
+icon = "terminal"
+script = ".codex/actions/smoke.sh"
