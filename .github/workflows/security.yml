@@ -1,0 +1,14 @@
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  cargo-deny:
+    name: Dependency Policy Placeholder
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Wire cargo-deny, cargo-audit, SBOM, and attestation once policy files are committed."

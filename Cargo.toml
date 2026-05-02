@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/app",
+  "crates/cli",
+  "crates/config",
+  "crates/domain",
+  "crates/evolution",
+  "crates/importers",
+  "crates/plugin-api",
+  "crates/plugin-host",
+  "crates/plugin-rpc",
+  "crates/plugin-wasm",
+  "crates/policy",
+  "crates/telemetry",
+  "crates/testing",
+  "xtask",
+]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+repository = "https://example.invalid/auto-cli"
+rust-version = "1.95"
+
+[workspace.dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

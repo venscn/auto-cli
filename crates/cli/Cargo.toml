@@ -1,0 +1,19 @@
+[package]
+name = "auto-cli"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "auto"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+auto-app = { path = "../app" }
+auto-policy = { path = "../policy" }
+auto-telemetry = { path = "../telemetry" }
+clap.workspace = true
+serde_json.workspace = true

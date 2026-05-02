@@ -1,0 +1,15 @@
+[package]
+name = "auto-app"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+auto-domain = { path = "../domain" }
+auto-evolution = { path = "../evolution" }
+auto-importers = { path = "../importers" }
+auto-policy = { path = "../policy" }
+serde_json.workspace = true
