@@ -21,7 +21,7 @@ members = [
 edition = "2024"
 license = "Apache-2.0 OR MIT"
 repository = "https://example.invalid/auto-cli"
-rust-version = "1.95"
+rust-version = "1.94"
 
 [workspace.dependencies]
 anyhow = "1.0"
