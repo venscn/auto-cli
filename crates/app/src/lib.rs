@@ -13,9 +13,9 @@ pub fn policy_explanation(runtime: RuntimeKind, capabilities: &[Capability]) -> 
     format!(
         "{}: {}",
         if decision.allowed {
-            "allowed"
+            "✅ allowed"
         } else {
-            "denied"
+            "❌ denied"
         },
         decision.reason
     )

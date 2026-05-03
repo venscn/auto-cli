@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 #[derive(Debug, Parser)]
 #[command(name = "auto")]
+#[command(version)]
 #[command(about = "Production CLI foundation for import, plugin, and eval workflows")]
 struct Cli {
     #[command(subcommand)]
@@ -15,6 +16,7 @@ struct Cli {
 enum Command {
     /// Inspect an existing project and print a machine-readable profile.
     Import {
+        /// Path to the project to inspect.
         #[arg(default_value = ".")]
         path: PathBuf,
     },
@@ -49,16 +51,23 @@ enum PluginCommand {
 
 #[derive(Debug, Clone, ValueEnum)]
 enum RuntimeArg {
+    /// WebAssembly-based isolated plugin runtime.
     Wasm,
+    /// Subprocess-based RPC plugin runtime.
     Rpc,
 }
 
 #[derive(Debug, Clone, ValueEnum)]
 enum CapabilityArg {
+    /// Read access to the project workspace.
     ReadWorkspace,
+    /// Write access to the project workspace.
     WriteWorkspace,
+    /// Unrestricted network access.
     Network,
+    /// Ability to spawn subprocesses.
     SpawnProcess,
+    /// Access to sensitive environment variables or secrets.
     ReadSecrets,
 }
 
