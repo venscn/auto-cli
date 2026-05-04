@@ -34,6 +34,7 @@ enum Command {
 
 #[derive(Debug, Subcommand)]
 enum PolicyCommand {
+    /// Explain why a specific set of capabilities is allowed or denied under the current policy.
     Explain {
         #[arg(value_enum)]
         runtime: RuntimeArg,
@@ -44,6 +45,7 @@ enum PolicyCommand {
 
 #[derive(Debug, Subcommand)]
 enum PluginCommand {
+    /// List all installed plugins.
     List,
 }
 

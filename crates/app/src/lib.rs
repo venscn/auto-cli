@@ -10,18 +10,32 @@ pub fn import_profile(path: &Path) -> Result<ProjectProfile> {
 
 pub fn policy_explanation(runtime: RuntimeKind, capabilities: &[Capability]) -> String {
     let decision = evaluate(runtime, capabilities);
-    format!(
-        "{}: {}",
-        if decision.allowed {
-            "allowed"
-        } else {
-            "denied"
-        },
-        decision.reason
-    )
+    let (prefix, label) = if decision.allowed {
+        ("✅", "allowed")
+    } else {
+        ("❌", "denied")
+    };
+
+    format!("{} {}: {}", prefix, label, decision.reason)
 }
 
 pub fn required_eval_checks_json() -> Result<String> {
     let checks = auto_evolution::required_checks();
     Ok(serde_json::to_string_pretty(&checks)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_policy_explanation_formatting() {
+        let allowed = policy_explanation(RuntimeKind::Rpc, &[Capability::ReadWorkspace]);
+        assert!(allowed.contains("✅"));
+        assert!(allowed.contains("allowed"));
+
+        let denied = policy_explanation(RuntimeKind::Wasm, &[Capability::Network]);
+        assert!(denied.contains("❌"));
+        assert!(denied.contains("denied"));
+    }
 }
