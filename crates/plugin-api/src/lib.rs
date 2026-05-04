@@ -34,6 +34,7 @@ impl PluginManifest {
             && !self.capabilities.contains(&Capability::Network)
             && !self.capabilities.contains(&Capability::ReadSecrets)
             && !self.capabilities.contains(&Capability::SpawnProcess)
+            && !self.capabilities.contains(&Capability::WriteWorkspace)
     }
 
     pub fn has_rpc_trust_review(&self) -> bool {

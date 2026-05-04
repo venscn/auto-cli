@@ -51,6 +51,12 @@ pub fn evaluate(runtime: RuntimeKind, requested: &[Capability]) -> PolicyDecisio
         return PolicyDecision::deny("network access is disabled by default");
     }
 
+    // Security: Write access to the workspace is denied by default to prevent
+    // untrusted plugins from modifying the source code or configuration.
+    if requested.contains(&Capability::WriteWorkspace) {
+        return PolicyDecision::deny("write access to the workspace is disabled by default");
+    }
+
     PolicyDecision::allow("capabilities fit the default policy")
 }
 
@@ -68,6 +74,13 @@ mod tests {
     #[test]
     fn network_is_not_allowed_by_default() {
         let decision = evaluate(RuntimeKind::Rpc, &[Capability::Network]);
+
+        assert!(!decision.allowed);
+    }
+
+    #[test]
+    fn write_workspace_is_not_allowed_by_default() {
+        let decision = evaluate(RuntimeKind::Rpc, &[Capability::WriteWorkspace]);
 
         assert!(!decision.allowed);
     }
