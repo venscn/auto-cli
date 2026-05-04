@@ -51,6 +51,10 @@ pub fn evaluate(runtime: RuntimeKind, requested: &[Capability]) -> PolicyDecisio
         return PolicyDecision::deny("network access is disabled by default");
     }
 
+    if requested.contains(&Capability::WriteWorkspace) {
+        return PolicyDecision::deny("workspace write access requires separate human review");
+    }
+
     PolicyDecision::allow("capabilities fit the default policy")
 }
 
@@ -68,6 +72,13 @@ mod tests {
     #[test]
     fn network_is_not_allowed_by_default() {
         let decision = evaluate(RuntimeKind::Rpc, &[Capability::Network]);
+
+        assert!(!decision.allowed);
+    }
+
+    #[test]
+    fn write_workspace_is_not_allowed_by_default() {
+        let decision = evaluate(RuntimeKind::Wasm, &[Capability::WriteWorkspace]);
 
         assert!(!decision.allowed);
     }
