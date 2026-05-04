@@ -63,13 +63,14 @@ enum CapabilityArg {
 }
 
 fn main() -> Result<()> {
-    auto_telemetry::init();
     let cli = Cli::parse();
+    auto_telemetry::init();
 
     match cli.command {
         Command::Import { path } => {
             let profile = auto_app::import_profile(&path)?;
-            println!("{}", serde_json::to_string_pretty(&profile)?);
+            serde_json::to_writer_pretty(std::io::stdout(), &profile)?;
+            println!();
         }
         Command::Policy { command } => match command {
             PolicyCommand::Explain {
@@ -90,7 +91,8 @@ fn main() -> Result<()> {
             }
         },
         Command::Eval => {
-            println!("{}", auto_app::required_eval_checks_json()?);
+            let checks = auto_app::required_eval_checks_json()?;
+            println!("{}", checks);
         }
     }
 

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Capability {
     ReadWorkspace,
@@ -10,7 +10,7 @@ pub enum Capability {
     ReadSecrets,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RuntimeKind {
     Wasm,
     Rpc,
@@ -39,15 +39,27 @@ impl PolicyDecision {
 }
 
 pub fn evaluate(runtime: RuntimeKind, requested: &[Capability]) -> PolicyDecision {
-    if runtime == RuntimeKind::Wasm && requested.contains(&Capability::SpawnProcess) {
+    // Single pass to check all policy rules for efficiency while maintaining priority
+    let mut denied_wasm_process = false;
+    let mut denied_secrets = false;
+    let mut denied_network = false;
+
+    for cap in requested {
+        match cap {
+            Capability::SpawnProcess if runtime == RuntimeKind::Wasm => denied_wasm_process = true,
+            Capability::ReadSecrets => denied_secrets = true,
+            Capability::Network => denied_network = true,
+            _ => {}
+        }
+    }
+
+    if denied_wasm_process {
         return PolicyDecision::deny("wasm plugins cannot spawn processes");
     }
-
-    if requested.contains(&Capability::ReadSecrets) {
+    if denied_secrets {
         return PolicyDecision::deny("secret access requires separate human review");
     }
-
-    if requested.contains(&Capability::Network) {
+    if denied_network {
         return PolicyDecision::deny("network access is disabled by default");
     }
 
