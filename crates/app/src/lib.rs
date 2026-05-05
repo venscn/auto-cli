@@ -24,7 +24,7 @@ pub fn policy_explanation(runtime: RuntimeKind, capabilities: &[Capability]) -> 
 
     let mut output = String::new();
     for cap in capabilities {
-        let decision = evaluate(runtime.clone(), &[cap.clone()]);
+        let decision = evaluate(runtime.clone(), std::slice::from_ref(cap));
         let line = format!(
             "{:?}: {}\n",
             cap,
