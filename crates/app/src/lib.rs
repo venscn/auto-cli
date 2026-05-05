@@ -9,16 +9,34 @@ pub fn import_profile(path: &Path) -> Result<ProjectProfile> {
 }
 
 pub fn policy_explanation(runtime: RuntimeKind, capabilities: &[Capability]) -> String {
-    let decision = evaluate(runtime, capabilities);
-    format!(
-        "{}: {}",
-        if decision.allowed {
-            "✅ allowed"
-        } else {
-            "❌ denied"
-        },
-        decision.reason
-    )
+    if capabilities.is_empty() {
+        let decision = evaluate(runtime, &[]);
+        return format!(
+            "{}: {}",
+            if decision.allowed {
+                "✅ allowed"
+            } else {
+                "❌ denied"
+            },
+            decision.reason
+        );
+    }
+
+    let mut output = String::new();
+    for cap in capabilities {
+        let decision = evaluate(runtime.clone(), &[cap.clone()]);
+        let line = format!(
+            "{:?}: {}\n",
+            cap,
+            if decision.allowed {
+                format!("✅ allowed ({})", decision.reason)
+            } else {
+                format!("❌ denied ({})", decision.reason)
+            }
+        );
+        output.push_str(&line);
+    }
+    output.trim_end().to_string()
 }
 
 pub fn required_eval_checks_json() -> Result<String> {

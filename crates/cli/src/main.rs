@@ -36,16 +36,20 @@ enum Command {
 
 #[derive(Debug, Subcommand)]
 enum PolicyCommand {
+    /// Explain the policy decision for a given runtime and requested capabilities.
     Explain {
+        /// The runtime environment for the plugin.
         #[arg(value_enum)]
         runtime: RuntimeArg,
-        #[arg(long = "capability")]
+        /// One or more capabilities to check against the policy.
+        #[arg(long = "capability", short = 'c')]
         capabilities: Vec<CapabilityArg>,
     },
 }
 
 #[derive(Debug, Subcommand)]
 enum PluginCommand {
+    /// List all installed plugins.
     List,
 }
 
