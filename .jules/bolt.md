@@ -5,3 +5,7 @@
 ## 2025-05-22 - Single-Pass Collection Iteration
 **Learning:** Using `fold` to calculate multiple metrics (e.g., `total` and `max`) in a single pass is a common O(n) optimization that avoids redundant iterations over the same collection.
 **Action:** Look for multiple `.iter()...` calls on the same collection that can be combined into a single `fold` or `for` loop.
+
+## 2025-05-23 - CLI Startup Optimization
+**Learning:** Initializing heavy subsystems like telemetry before argument parsing adds unnecessary latency to non-executing commands (e.g., `--help`, `--version`).
+**Action:** Defer `auto_telemetry::init()` until after `Cli::parse()` to ensure fast response times for metadata commands.
