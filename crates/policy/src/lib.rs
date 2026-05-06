@@ -50,15 +50,11 @@ pub fn evaluate_one(runtime: &RuntimeKind, capability: &Capability) -> PolicyDec
         Capability::ReadSecrets => {
             PolicyDecision::deny("secret access requires separate human review")
         }
-        Capability::Network => {
-            PolicyDecision::deny("network access is disabled by default")
-        }
+        Capability::Network => PolicyDecision::deny("network access is disabled by default"),
         Capability::WriteWorkspace => {
             PolicyDecision::deny("workspace write access requires separate human review")
         }
-        Capability::ReadWorkspace => {
-            PolicyDecision::allow("capability fits the default policy")
-        }
+        Capability::ReadWorkspace => PolicyDecision::allow("capability fits the default policy"),
     }
 }
 

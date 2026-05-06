@@ -21,10 +21,7 @@ pub fn policy_explanation(runtime: RuntimeKind, capabilities: &[Capability]) -> 
         } else {
             "❌ denied"
         };
-        explanation.push_str(&format!(
-            "{:?}: {} ({})",
-            cap, status, decision.reason
-        ));
+        explanation.push_str(&format!("{:?}: {} ({})", cap, status, decision.reason));
         if i < capabilities.len() - 1 {
             explanation.push('\n');
         }
