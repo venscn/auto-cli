@@ -1,7 +1,7 @@
 use anyhow::Result;
 use auto_domain::ProjectProfile;
 use auto_importers::inspect_project;
-use auto_policy::{Capability, RuntimeKind, evaluate};
+use auto_policy::{Capability, RuntimeKind};
 use std::path::Path;
 
 pub fn import_profile(path: &Path) -> Result<ProjectProfile> {
@@ -9,16 +9,27 @@ pub fn import_profile(path: &Path) -> Result<ProjectProfile> {
 }
 
 pub fn policy_explanation(runtime: RuntimeKind, capabilities: &[Capability]) -> String {
-    let decision = evaluate(runtime, capabilities);
-    format!(
-        "{}: {}",
-        if decision.allowed {
+    if capabilities.is_empty() {
+        return "No capabilities requested.".to_string();
+    }
+
+    let mut explanation = String::new();
+    for (i, cap) in capabilities.iter().enumerate() {
+        let decision = auto_policy::evaluate_one(&runtime, cap);
+        let status = if decision.allowed {
             "✅ allowed"
         } else {
             "❌ denied"
-        },
-        decision.reason
-    )
+        };
+        explanation.push_str(&format!(
+            "{:?}: {} ({})",
+            cap, status, decision.reason
+        ));
+        if i < capabilities.len() - 1 {
+            explanation.push('\n');
+        }
+    }
+    explanation
 }
 
 pub fn required_eval_checks_json() -> Result<String> {

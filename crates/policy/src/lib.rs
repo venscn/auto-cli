@@ -38,21 +38,36 @@ impl PolicyDecision {
     }
 }
 
+pub fn evaluate_one(runtime: &RuntimeKind, capability: &Capability) -> PolicyDecision {
+    match capability {
+        Capability::SpawnProcess => {
+            if *runtime == RuntimeKind::Wasm {
+                PolicyDecision::deny("wasm plugins cannot spawn processes")
+            } else {
+                PolicyDecision::allow("capability fits the default policy")
+            }
+        }
+        Capability::ReadSecrets => {
+            PolicyDecision::deny("secret access requires separate human review")
+        }
+        Capability::Network => {
+            PolicyDecision::deny("network access is disabled by default")
+        }
+        Capability::WriteWorkspace => {
+            PolicyDecision::deny("workspace write access requires separate human review")
+        }
+        Capability::ReadWorkspace => {
+            PolicyDecision::allow("capability fits the default policy")
+        }
+    }
+}
+
 pub fn evaluate(runtime: RuntimeKind, requested: &[Capability]) -> PolicyDecision {
-    if runtime == RuntimeKind::Wasm && requested.contains(&Capability::SpawnProcess) {
-        return PolicyDecision::deny("wasm plugins cannot spawn processes");
-    }
-
-    if requested.contains(&Capability::ReadSecrets) {
-        return PolicyDecision::deny("secret access requires separate human review");
-    }
-
-    if requested.contains(&Capability::Network) {
-        return PolicyDecision::deny("network access is disabled by default");
-    }
-
-    if requested.contains(&Capability::WriteWorkspace) {
-        return PolicyDecision::deny("workspace write access requires separate human review");
+    for cap in requested {
+        let decision = evaluate_one(&runtime, cap);
+        if !decision.allowed {
+            return decision;
+        }
     }
 
     PolicyDecision::allow("capabilities fit the default policy")
