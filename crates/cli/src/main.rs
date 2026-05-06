@@ -72,8 +72,11 @@ enum CapabilityArg {
 }
 
 fn main() -> Result<()> {
-    auto_telemetry::init();
+    // Optimization: Defer telemetry initialization until after CLI parsing.
+    // This avoids overhead for commands like --help or --version that exit early.
+    // Expected impact: ~100-500µs reduction in latency for help/version commands.
     let cli = Cli::parse();
+    auto_telemetry::init();
 
     match cli.command {
         Command::Import { path } => {
