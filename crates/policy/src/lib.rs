@@ -38,21 +38,33 @@ impl PolicyDecision {
     }
 }
 
+pub fn evaluate_one(runtime: RuntimeKind, capability: &Capability) -> PolicyDecision {
+    match (runtime, capability) {
+        (RuntimeKind::Wasm, Capability::SpawnProcess) => {
+            PolicyDecision::deny("wasm plugins cannot spawn processes")
+        }
+        (_, Capability::ReadSecrets) => {
+            PolicyDecision::deny("secret access requires separate human review")
+        }
+        (_, Capability::Network) => PolicyDecision::deny("network access is disabled by default"),
+        (_, Capability::WriteWorkspace) => {
+            PolicyDecision::deny("workspace write access requires separate human review")
+        }
+        (_, Capability::ReadWorkspace) => {
+            PolicyDecision::allow("read access to workspace is permitted")
+        }
+        (RuntimeKind::Rpc, Capability::SpawnProcess) => {
+            PolicyDecision::allow("rpc plugins may spawn processes")
+        }
+    }
+}
+
 pub fn evaluate(runtime: RuntimeKind, requested: &[Capability]) -> PolicyDecision {
-    if runtime == RuntimeKind::Wasm && requested.contains(&Capability::SpawnProcess) {
-        return PolicyDecision::deny("wasm plugins cannot spawn processes");
-    }
-
-    if requested.contains(&Capability::ReadSecrets) {
-        return PolicyDecision::deny("secret access requires separate human review");
-    }
-
-    if requested.contains(&Capability::Network) {
-        return PolicyDecision::deny("network access is disabled by default");
-    }
-
-    if requested.contains(&Capability::WriteWorkspace) {
-        return PolicyDecision::deny("workspace write access requires separate human review");
+    for capability in requested {
+        let decision = evaluate_one(runtime.clone(), capability);
+        if !decision.allowed {
+            return decision;
+        }
     }
 
     PolicyDecision::allow("capabilities fit the default policy")
@@ -81,5 +93,11 @@ mod tests {
         let decision = evaluate(RuntimeKind::Wasm, &[Capability::WriteWorkspace]);
 
         assert!(!decision.allowed);
+    }
+
+    #[test]
+    fn read_workspace_is_allowed() {
+        let decision = evaluate(RuntimeKind::Wasm, &[Capability::ReadWorkspace]);
+        assert!(decision.allowed);
     }
 }
